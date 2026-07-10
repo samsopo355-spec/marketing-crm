@@ -1,0 +1,56 @@
+<?php
+
+session_start();
+
+include "config/koneksi.php";
+
+$username = mysqli_real_escape_string($conn,$_POST['username']);
+
+$password = md5($_POST['password']);
+
+$query = mysqli_query($conn,"
+SELECT *
+FROM users
+WHERE username='$username'
+AND password='$password'
+AND status='Aktif'
+");
+
+if(mysqli_num_rows($query)>0){
+
+    $data=mysqli_fetch_assoc($query);
+
+    $_SESSION['login']=true;
+
+    $_SESSION['id_user']=$data['id_user'];
+
+    $_SESSION['nama']=$data['nama'];
+
+    $_SESSION['level']=$data['level'];
+
+    if($data['level']=="admin"){
+
+        header("Location: admin/dashboard.php");
+
+    }else{
+
+        header("Location: sales/dashboard.php");
+
+    }
+
+}else{
+
+    echo"
+
+<script>
+
+alert('Username atau Password Salah');
+
+window.location='login.php';
+
+</script>
+
+";
+
+}
+?>
